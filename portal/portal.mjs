@@ -9,8 +9,8 @@ let lastCheckedAt = 0;
 let noticeTimer = null;
 
 const TAILSCALE_URL = 'https://vynex.tailda5ac2.ts.net:10000';
-const workflowUrl = 'https://github.com/IOUWDIHYUWDAIHGAWDYUGAWDUYAWGYGWDYWYDWA/github-proxy/actions/workflows/preview.yml';
-const repoUrl = 'https://github.com/IOUWDIHYUWDAIHGAWDYUGAWDUYAWGYGWDYWYDWA/github-proxy';
+const workflowUrl = 'https://github.com/vynex1999/Github-Proxy/actions/workflows/preview.yml';
+const repoUrl = 'https://github.com/vynex1999/Github-Proxy';
 
 if (byId('workflow')) byId('workflow').href = workflowUrl;
 if (byId('btn-recreate')) byId('btn-recreate').href = workflowUrl;

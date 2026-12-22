@@ -19,8 +19,8 @@ const { client: wispClient } = await import(
   new URL('../node_modules/@mercuryworkshop/wisp-js/dist/wisp-client.mjs', import.meta.url).href
 );
 
-const STATUS_URL = process.env.STATUS_URL || 'https://iouwdihyuwdaihgawdyugawduyawgygwdywydwa.github.io/github-proxy/status.json';
-const RAW_README_URL = process.env.RAW_README_URL || 'https://raw.githubusercontent.com/IOUWDIHYUWDAIHGAWDYUGAWDUYAWGYGWDYWYDWA/github-proxy/main/README.md';
+const STATUS_URL = process.env.STATUS_URL || 'https://vynex1999.github.io/Github-Proxy/status.json';
+const RAW_README_URL = process.env.RAW_README_URL || 'https://raw.githubusercontent.com/vynex1999/Github-Proxy/main/README.md';
 const CACHE_FILE = process.env.CACHE_FILE ? pathToFileURL(process.env.CACHE_FILE) : new URL('./last-tunnel.txt', import.meta.url);
 
 const IS_WINDOWS = process.platform === 'win32';

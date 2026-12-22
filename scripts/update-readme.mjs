@@ -24,14 +24,14 @@ try {
     statusSection = `${startMarker}
 > ### 🟢 CANLI PROXY TÜNELİ AKTİF
 > * 🔗 **Doğrudan Cloudflare Adresi:** [${info.url}](${info.url})
-> * 🌐 **Sabit GitHub Pages Sayfası:** [https://iouwdihyuwdaihgawdyugawduyawgygwdywydwa.github.io/github-proxy/](https://iouwdihyuwdaihgawdyugawduyawgygwdywydwa.github.io/github-proxy/)
+> * 🌐 **Sabit GitHub Pages Sayfası:** [https://vynex1999.github.io/Github-Proxy/](https://vynex1999.github.io/Github-Proxy/)
 > * ⏱️ **Kalan Süre:** ~${timeStr} (Bitiş: ${endTime} TSİ)
 > * ⚡ **Yenileme:** Oturum otomatik olarak yenilenir veya Actions üzerinden dilediğiniz an sıfırlanabilir.
 ${endMarker}`;
   } else {
     statusSection = `${startMarker}
 > ### ⚪ PROXY TÜNELİ BEKLENİYOR / ÇEVRİMDIŞI
-> * 🌐 **Sabit GitHub Pages Sayfası:** [https://iouwdihyuwdaihgawdyugawduyawgygwdywydwa.github.io/github-proxy/](https://iouwdihyuwdaihgawdyugawduyawgygwdywydwa.github.io/github-proxy/)
+> * 🌐 **Sabit GitHub Pages Sayfası:** [https://vynex1999.github.io/Github-Proxy/](https://vynex1999.github.io/Github-Proxy/)
 > * ⚡ Yeni bir oturum başlatmak için GitHub Actions üzerinden **Automatic development preview** iş akışını tetikleyin.
 ${endMarker}`;
   }

@@ -3,7 +3,7 @@
 <!-- LIVE_PREVIEW_STATUS:START -->
 > ### 🟢 CANLI PROXY TÜNELİ AKTİF
 > * 🔗 **Doğrudan Cloudflare Adresi:** [https://reservations-mortality-pledge-deserve.trycloudflare.com](https://reservations-mortality-pledge-deserve.trycloudflare.com)
-> * 🌐 **Sabit GitHub Pages Sayfası:** [https://iouwdihyuwdaihgawdyugawduyawgygwdywydwa.github.io/github-proxy/](https://iouwdihyuwdaihgawdyugawduyawgygwdywydwa.github.io/github-proxy/)
+> * 🌐 **Sabit GitHub Pages Sayfası:** [https://vynex1999.github.io/Github-Proxy/](https://vynex1999.github.io/Github-Proxy/)
 > * ⏱️ **Kalan Süre:** ~5 saat 45 dakika (Bitiş: 7.12.2026 13:27 TSİ)
 > * ⚡ **Yenileme:** Oturum otomatik olarak yenilenir veya Actions üzerinden dilediğiniz an sıfırlanabilir.
 <!-- LIVE_PREVIEW_STATUS:END -->
@@ -16,9 +16,9 @@ Tüm bilgisayar için ayrı Windows istemcisi: [github proxy VPN](desktop/README
 
 ## Web üzerinden geliştirme önizlemesi
 
-[Giriş sayfası](https://iouwdihyuwdaihgawdyugawduyawgygwdywydwa.github.io/github-proxy/) aktif test oturumunun bağlantısını ve bitiş saatini gösterir. **Proxyyi aç** ile tünel adresine geçilir; uygulama aynı sekmede hedef siteleri proxy içinde açar. Pages yalnız giriş ekranıdır; hedef trafiğini kendisi taşımaz.
+[Giriş sayfası](https://vynex1999.github.io/Github-Proxy/) aktif test oturumunun bağlantısını ve bitiş saatini gösterir. **Proxyyi aç** ile tünel adresine geçilir; uygulama aynı sekmede hedef siteleri proxy içinde açar. Pages yalnız giriş ekranıdır; hedef trafiğini kendisi taşımaz.
 
-[Actions → Automatic development preview](https://github.com/IOUWDIHYUWDAIHGAWDYUGAWDUYAWGYGWDYWYDWA/github-proxy/actions/workflows/preview.yml) iş akışı her oturumda yaklaşık **5 saatlik** bir test penceresi açar ve süre bitiminde bir sonrakini otomatik olarak başlatır (ayrıca `Run workflow` ile elle de başlatılabilir). Bir sonraki testte tünel adresi değişir. Yeni oturum, varsa önceki çalışmayı iptal eder.
+[Actions → Automatic development preview](https://github.com/vynex1999/Github-Proxy/actions/workflows/preview.yml) iş akışı her oturumda yaklaşık **5 saatlik** bir test penceresi açar ve süre bitiminde bir sonrakini otomatik olarak başlatır (ayrıca `Run workflow` ile elle de başlatılabilir). Bir sonraki testte tünel adresi değişir. Yeni oturum, varsa önceki çalışmayı iptal eder.
 
 Kullanıcı adı `proxy`; şifre yerel `.env` dosyasındaki şifreyle aynıdır ve GitHub'da `PROXY_PASSWORD` Actions secret'ında saklanır. Şifre Pages dosyalarına veya Actions raporuna yazılmaz. Fork için önce bu secret'ı kendi repoda ayarla ve portalın repo bağlantılarını güncelle.
 

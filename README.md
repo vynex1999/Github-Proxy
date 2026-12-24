@@ -2,9 +2,9 @@
 
 <!-- LIVE_PREVIEW_STATUS:START -->
 > ### 🟢 CANLI PROXY TÜNELİ AKTİF
-> * 🔗 **Doğrudan Cloudflare Adresi:** [https://beside-event-elvis-reserve.trycloudflare.com](https://beside-event-elvis-reserve.trycloudflare.com)
+> * 🔗 **Doğrudan Cloudflare Adresi:** [https://continuous-but-hiv-pump.trycloudflare.com](https://continuous-but-hiv-pump.trycloudflare.com)
 > * 🌐 **Sabit GitHub Pages Sayfası:** [https://vynex1999.github.io/Github-Proxy/](https://vynex1999.github.io/Github-Proxy/)
-> * ⏱️ **Kalan Süre:** ~4 saat 45 dakika (Bitiş: 24.12.2026 19:23 TSİ)
+> * ⏱️ **Kalan Süre:** ~5 saat 45 dakika (Bitiş: 24.12.2026 21:00 TSİ)
 > * ⚡ **Yenileme:** Oturum otomatik olarak yenilenir veya Actions üzerinden dilediğiniz an sıfırlanabilir.
 <!-- LIVE_PREVIEW_STATUS:END -->
 

@@ -200,8 +200,9 @@ export function createProxyServer({ password = process.env.PROXY_PASSWORD || '@h
   });
   app.use('/api', express.json({ limit: '4kb' }));
 
-  // Ev Bilgisayarı (Tailscale PC Agent) köprüsü — Sunshine & Uzaktan Kapatma
-  const PC_AGENT_URL = (process.env.PC_AGENT_URL || 'https://vynex.tailda5ac2.ts.net:10000').replace(/\/+$/, '');
+  // Ev Bilgisayarı (ZeroTier PC Agent) köprüsü — Sunshine & Uzaktan Kapatma
+  const HOME_PC_ZT_IP = (process.env.HOME_PC_ZT_IP || '').trim();
+  const PC_AGENT_URL = (process.env.PC_AGENT_URL || (HOME_PC_ZT_IP ? `http://${HOME_PC_ZT_IP}:10000` : 'http://127.0.0.1:10000')).replace(/\/+$/, '');
   app.post('/api/pc/:action', async (req, res) => {
     if (!sessionFor(req)) return res.status(401).json({ error: 'Önce proxy oturumuna giriş yapmalısın.' });
     const action = req.params.action;

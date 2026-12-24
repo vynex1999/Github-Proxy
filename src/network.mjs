@@ -30,6 +30,8 @@ export function isPublicAddress(value) {
 function isAllowedAddress(ip, { allowLoopback = false, allowPrivate = false } = {}) {
   const cleaned = stripBrackets(ip);
   if (!cleaned) return false;
+  const allowedZtIp = (process.env.HOME_PC_ZT_IP || '').trim();
+  if (allowedZtIp && cleaned === allowedZtIp) return true;
   try {
     let address = ipaddr.parse(cleaned);
     if (address.kind() === 'ipv6' && address.isIPv4MappedAddress()) address = address.toIPv4Address();

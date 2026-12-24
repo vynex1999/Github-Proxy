@@ -37,9 +37,34 @@ jobs:
           curl --fail --location --retry 3 --output /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/download/2026.10.0/cloudflared-linux-amd64
           echo 'd33ff2d14475178d2012c2c56beba87389ac5ded27649519f198a7d3134a99db  /tmp/cloudflared' | sha256sum --check
           chmod 700 /tmp/cloudflared
+      - name: Install and join ZeroTier network (optional)
+        env:
+          ZEROTIER_NETWORK_ID: ${{ secrets.ZEROTIER_NETWORK_ID }}
+          ZEROTIER_API_TOKEN: ${{ secrets.ZEROTIER_API_TOKEN }}
+        run: |
+          if [ -z "$ZEROTIER_NETWORK_ID" ]; then
+            echo "ZEROTIER_NETWORK_ID secret not set; skipping ZeroTier."
+            exit 0
+          fi
+          curl -s https://install.zerotier.com | sudo bash
+          sudo systemctl enable --now zerotier-one || sudo zerotier-one -d
+          sleep 3
+          sudo zerotier-cli join "$ZEROTIER_NETWORK_ID"
+          NODE_ID=$(sudo zerotier-cli info | awk '{print $3}')
+          echo "ZeroTier Node ID: $NODE_ID"
+          if [ -n "$ZEROTIER_API_TOKEN" ] && [ -n "$NODE_ID" ]; then
+            curl -fsSL -X POST \
+              -H "Authorization: token $ZEROTIER_API_TOKEN" \
+              -H "Content-Type: application/json" \
+              -d '{"config":{"authorized":true}}' \
+              "https://api.zerotier.com/api/v1/network/${ZEROTIER_NETWORK_ID}/member/${NODE_ID}" || true
+            sleep 5
+          fi
+          sudo zerotier-cli listnetworks || true
       - name: Start bounded development preview
         env:
           PROXY_PASSWORD: ${{ secrets.PROXY_PASSWORD }}
+          HOME_PC_ZT_IP: ${{ secrets.HOME_PC_ZT_IP }}
           INPUT_DURATION_HOURS: ${{ github.event.inputs.duration_hours }}
         run: |
           if [ -n "$INPUT_DURATION_HOURS" ]; then

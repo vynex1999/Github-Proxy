@@ -2,9 +2,9 @@
 
 <!-- LIVE_PREVIEW_STATUS:START -->
 > ### 🟢 CANLI PROXY TÜNELİ AKTİF
-> * 🔗 **Doğrudan Cloudflare Adresi:** [https://exam-expires-similar-whose.trycloudflare.com](https://exam-expires-similar-whose.trycloudflare.com)
+> * 🔗 **Doğrudan Cloudflare Adresi:** [https://institutions-making-reserves-beyond.trycloudflare.com](https://institutions-making-reserves-beyond.trycloudflare.com)
 > * 🌐 **Sabit GitHub Pages Sayfası:** [https://vynex1999.github.io/Github-Proxy/](https://vynex1999.github.io/Github-Proxy/)
-> * ⏱️ **Kalan Süre:** ~45 dakika (Bitiş: 26.12.2026 17:02 TSİ)
+> * ⏱️ **Kalan Süre:** ~5 saat 45 dakika (Bitiş: 26.12.2026 22:48 TSİ)
 > * ⚡ **Yenileme:** Oturum otomatik olarak yenilenir veya Actions üzerinden dilediğiniz an sıfırlanabilir.
 <!-- LIVE_PREVIEW_STATUS:END -->
 

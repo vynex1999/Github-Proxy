@@ -2,9 +2,9 @@
 
 <!-- LIVE_PREVIEW_STATUS:START -->
 > ### 🟢 CANLI PROXY TÜNELİ AKTİF
-> * 🔗 **Doğrudan Cloudflare Adresi:** [https://fleet-soon-sep-foot.trycloudflare.com](https://fleet-soon-sep-foot.trycloudflare.com)
+> * 🔗 **Doğrudan Cloudflare Adresi:** [https://cartridges-smooth-heading-mustang.trycloudflare.com](https://cartridges-smooth-heading-mustang.trycloudflare.com)
 > * 🌐 **Sabit GitHub Pages Sayfası:** [https://vynex1999.github.io/Github-Proxy/](https://vynex1999.github.io/Github-Proxy/)
-> * ⏱️ **Kalan Süre:** ~5 saat 44 dakika (Bitiş: 26.12.2026 16:49 TSİ)
+> * ⏱️ **Kalan Süre:** ~5 saat 45 dakika (Bitiş: 26.12.2026 16:52 TSİ)
 > * ⚡ **Yenileme:** Oturum otomatik olarak yenilenir veya Actions üzerinden dilediğiniz an sıfırlanabilir.
 <!-- LIVE_PREVIEW_STATUS:END -->
 

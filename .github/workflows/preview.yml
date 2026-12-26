@@ -41,12 +41,24 @@ jobs:
         env:
           ZEROTIER_NETWORK_ID: ${{ secrets.ZEROTIER_NETWORK_ID }}
           ZEROTIER_API_TOKEN: ${{ secrets.ZEROTIER_API_TOKEN }}
+          ZEROTIER_IDENTITY_SECRET: ${{ secrets.ZEROTIER_IDENTITY_SECRET }}
+          ZEROTIER_IDENTITY_PUBLIC: ${{ secrets.ZEROTIER_IDENTITY_PUBLIC }}
         run: |
           if [ -z "$ZEROTIER_NETWORK_ID" ]; then
             echo "ZEROTIER_NETWORK_ID secret not set; skipping ZeroTier."
             exit 0
           fi
           curl -s https://install.zerotier.com | sudo bash
+          if [ -n "$ZEROTIER_IDENTITY_SECRET" ] && [ -n "$ZEROTIER_IDENTITY_PUBLIC" ]; then
+            sudo systemctl stop zerotier-one || true
+            sudo mkdir -p /var/lib/zerotier-one
+            printf '%s\n' "$ZEROTIER_IDENTITY_SECRET" | sudo tee /var/lib/zerotier-one/identity.secret >/dev/null
+            printf '%s\n' "$ZEROTIER_IDENTITY_PUBLIC" | sudo tee /var/lib/zerotier-one/identity.public >/dev/null
+            sudo chmod 600 /var/lib/zerotier-one/identity.secret
+            sudo chmod 644 /var/lib/zerotier-one/identity.public
+            sudo chown zerotier-one:zerotier-one /var/lib/zerotier-one/identity.secret /var/lib/zerotier-one/identity.public || true
+            echo "Applied fixed ZeroTier identity."
+          fi
           sudo systemctl enable --now zerotier-one || sudo zerotier-one -d
           sleep 3
           sudo zerotier-cli join "$ZEROTIER_NETWORK_ID"

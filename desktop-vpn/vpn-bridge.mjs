@@ -37,13 +37,13 @@ const SOCKS_PORT = (() => {
 const TUN_MODE = process.env.TUN_MODE === '1' || process.argv.includes('--tun');
 const AUTO_SYS_PROXY = process.env.NO_SYS_PROXY !== '1' && !TUN_MODE;
 const POOL_SIZE = (() => {
-  const n = Number(process.env.WISP_POOL_SIZE || 4); // Paralel çoklu Wisp tünel havuzu (Head-of-line blocking önler)
-  return Number.isInteger(n) ? Math.min(12, Math.max(1, n)) : 4;
+  const n = Number(process.env.WISP_POOL_SIZE || 8); // Paralel çoklu Wisp tünel havuzu (Head-of-line blocking önler)
+  return Number.isInteger(n) ? Math.min(16, Math.max(1, n)) : 8;
 })();
 
 const MAX_WISP_FRAME_BYTES = 65_536;
-const STREAM_HIGH_WATER_CHUNKS = 64;
-const STREAM_LOW_WATER_CHUNKS = 16;
+const STREAM_HIGH_WATER_CHUNKS = 128;
+const STREAM_LOW_WATER_CHUNKS = 32;
 const WS_HIGH_WATER_BYTES = 4 * 1024 * 1024;
 const WS_LOW_WATER_BYTES = 1 * 1024 * 1024;
 const SOCKET_HIGH_WATER_BYTES = 4 * 1024 * 1024;

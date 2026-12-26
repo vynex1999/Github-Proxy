@@ -61,6 +61,31 @@ jobs:
             sleep 5
           fi
           sudo zerotier-cli listnetworks || true
+      - name: Start Moonlight Web Stream (v3.1.1)
+        if: env.ZEROTIER_NETWORK_ID != ''
+        env:
+          ZEROTIER_NETWORK_ID: ${{ secrets.ZEROTIER_NETWORK_ID }}
+        run: |
+          mkdir -p /tmp/moonlight-web
+          curl -fsSL https://github.com/MrCreativ3001/moonlight-web-stream/releases/download/v3.1.1/moonlight-web-x86_64-unknown-linux-musl.tar.gz \
+            | tar -xz -C /tmp/moonlight-web
+          ML_BIN=$(find /tmp/moonlight-web -type f -name 'moonlight-web*' -perm -u+x | head -n 1 || find /tmp/moonlight-web -type f | head -n 1)
+          if [ -n "$ML_BIN" ]; then
+            chmod +x "$ML_BIN"
+            nohup "$ML_BIN" > /tmp/moonlight-web.log 2>&1 &
+            echo $! > /tmp/moonlight-web.pid
+            nohup /tmp/cloudflared tunnel --url http://127.0.0.1:8080 --no-autoupdate > /tmp/moonlight-cf.log 2>&1 &
+            echo $! > /tmp/moonlight-cf.pid
+            for i in $(seq 1 15); do
+              ML_URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' /tmp/moonlight-cf.log | head -n 1 || true)
+              if [ -n "$ML_URL" ]; then
+                echo "MOONLIGHT_WEB_URL=$ML_URL"
+                echo "$ML_URL" > /tmp/moonlight-url.txt
+                break
+              fi
+              sleep 1
+            done
+          fi
       - name: Start bounded development preview
         env:
           PROXY_PASSWORD: ${{ secrets.PROXY_PASSWORD }}
@@ -150,6 +175,8 @@ jobs:
         if: always()
         run: |
           if test -f /tmp/proxy-preview.pid; then kill "$(cat /tmp/proxy-preview.pid)" 2>/dev/null || true; fi
+          if test -f /tmp/moonlight-web.pid; then kill "$(cat /tmp/moonlight-web.pid)" 2>/dev/null || true; fi
+          if test -f /tmp/moonlight-cf.pid; then kill "$(cat /tmp/moonlight-cf.pid)" 2>/dev/null || true; fi
       - name: Save diagnostics on failure
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

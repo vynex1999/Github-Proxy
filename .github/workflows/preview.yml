@@ -81,14 +81,14 @@ jobs:
           mkdir -p /tmp/moonlight-web
           curl -fsSL https://github.com/MrCreativ3001/moonlight-web-stream/releases/download/v3.1.1/moonlight-web-x86_64-unknown-linux-musl.tar.gz \
             | tar -xz -C /tmp/moonlight-web
-          ML_BIN=$(find /tmp/moonlight-web -type f -name 'moonlight-web*' -perm -u+x | head -n 1 || find /tmp/moonlight-web -type f | head -n 1)
-          if [ -n "$ML_BIN" ]; then
-            chmod +x "$ML_BIN"
-            nohup "$ML_BIN" > /tmp/moonlight-web.log 2>&1 &
-            echo $! > /tmp/moonlight-web.pid
+          if [ -f /tmp/moonlight-web/package/web-server ]; then
+            chmod +x /tmp/moonlight-web/package/web-server
+            (cd /tmp/moonlight-web/package && nohup ./web-server > /tmp/moonlight-web.log 2>&1 &)
+            sleep 1
+            pgrep -f '/web-server' > /tmp/moonlight-web.pid || true
             nohup /tmp/cloudflared tunnel --url http://127.0.0.1:8080 --no-autoupdate > /tmp/moonlight-cf.log 2>&1 &
             echo $! > /tmp/moonlight-cf.pid
-            for i in $(seq 1 15); do
+            for i in $(seq 1 20); do
               ML_URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' /tmp/moonlight-cf.log | head -n 1 || true)
               if [ -n "$ML_URL" ]; then
                 echo "MOONLIGHT_WEB_URL=$ML_URL"

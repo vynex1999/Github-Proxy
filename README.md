@@ -2,9 +2,9 @@
 
 <!-- LIVE_PREVIEW_STATUS:START -->
 > ### 🟢 CANLI PROXY TÜNELİ AKTİF
-> * 🔗 **Doğrudan Cloudflare Adresi:** [https://html-employees-schools-ipaq.trycloudflare.com](https://html-employees-schools-ipaq.trycloudflare.com)
+> * 🔗 **Doğrudan Cloudflare Adresi:** [https://fax-pasta-canyon-rover.trycloudflare.com](https://fax-pasta-canyon-rover.trycloudflare.com)
 > * 🌐 **Sabit GitHub Pages Sayfası:** [https://vynex1999.github.io/Github-Proxy/](https://vynex1999.github.io/Github-Proxy/)
-> * ⏱️ **Kalan Süre:** ~4 saat 45 dakika (Bitiş: 27.12.2026 06:41 TSİ)
+> * ⏱️ **Kalan Süre:** ~5 saat 44 dakika (Bitiş: 27.12.2026 08:15 TSİ)
 > * ⚡ **Yenileme:** Oturum otomatik olarak yenilenir veya Actions üzerinden dilediğiniz an sıfırlanabilir.
 <!-- LIVE_PREVIEW_STATUS:END -->
 

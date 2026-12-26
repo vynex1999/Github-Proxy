@@ -203,6 +203,17 @@ export function createProxyServer({ password = process.env.PROXY_PASSWORD || '@h
   // Ev Bilgisayarı (ZeroTier PC Agent) köprüsü — Sunshine & Uzaktan Kapatma
   const HOME_PC_ZT_IP = (process.env.HOME_PC_ZT_IP || '').trim();
   const PC_AGENT_URL = (process.env.PC_AGENT_URL || (HOME_PC_ZT_IP ? `http://${HOME_PC_ZT_IP}:10000` : 'http://127.0.0.1:10000')).replace(/\/+$/, '');
+  app.get('/api/pc/moonlight-url', async (req, res) => {
+    if (!sessionFor(req)) return res.status(401).json({ error: 'Önce proxy oturumuna giriş yapmalısın.' });
+    let url = (process.env.MOONLIGHT_WEB_URL || '').trim();
+    if (!url) {
+      try {
+        const fs = await import('node:fs/promises');
+        url = (await fs.readFile('/tmp/moonlight-url.txt', 'utf8')).trim();
+      } catch {}
+    }
+    res.json({ url: /^https?:\/\//i.test(url) ? url : null });
+  });
   app.post('/api/pc/:action', async (req, res) => {
     if (!sessionFor(req)) return res.status(401).json({ error: 'Önce proxy oturumuna giriş yapmalısın.' });
     const action = req.params.action;

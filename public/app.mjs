@@ -344,8 +344,20 @@ function updatePcStatusView(res) {
       badge.textContent = rawStatus === 'Unknown' ? 'Bilinmiyor' : rawStatus;
     }
   }
-  const ip = res?.tailscaleIp || '100.66.11.80';
+  const ip = res?.ztIp || res?.tailscaleIp || '172.24.78.214';
   if (el('pc-ts-ip')) el('pc-ts-ip').textContent = ip;
+  const mlLink = el('pc-moonlight-web');
+  if (mlLink) {
+    fetch('/api/pc/moonlight-url', { credentials: 'same-origin' })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (data?.url) {
+          mlLink.href = data.url;
+          mlLink.hidden = false;
+        }
+      })
+      .catch(() => {});
+  }
   const uiLink = el('pc-sunshine-ui');
   if (uiLink) {
     try {

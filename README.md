@@ -2,9 +2,9 @@
 
 <!-- LIVE_PREVIEW_STATUS:START -->
 > ### 🟢 CANLI PROXY TÜNELİ AKTİF
-> * 🔗 **Doğrudan Cloudflare Adresi:** [https://scheduling-term-fathers-fate.trycloudflare.com](https://scheduling-term-fathers-fate.trycloudflare.com)
+> * 🔗 **Doğrudan Cloudflare Adresi:** [https://attribute-agricultural-products-studied.trycloudflare.com](https://attribute-agricultural-products-studied.trycloudflare.com)
 > * 🌐 **Sabit GitHub Pages Sayfası:** [https://vynex1999.github.io/Github-Proxy/](https://vynex1999.github.io/Github-Proxy/)
-> * ⏱️ **Kalan Süre:** ~5 saat 45 dakika (Bitiş: 28.12.2026 07:24 TSİ)
+> * ⏱️ **Kalan Süre:** ~5 saat 45 dakika (Bitiş: 28.12.2026 08:23 TSİ)
 > * ⚡ **Yenileme:** Oturum otomatik olarak yenilenir veya Actions üzerinden dilediğiniz an sıfırlanabilir.
 <!-- LIVE_PREVIEW_STATUS:END -->
 

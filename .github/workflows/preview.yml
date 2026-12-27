@@ -102,7 +102,7 @@ jobs:
             (cd /tmp/moonlight-web/package && nohup ./web-server > /tmp/moonlight-web.log 2>&1 &)
             sleep 1
             pgrep -f '/web-server' > /tmp/moonlight-web.pid || true
-            nohup /tmp/cloudflared tunnel --url http://127.0.0.1:8080 --no-autoupdate > /tmp/moonlight-cf.log 2>&1 &
+            nohup /tmp/cloudflared tunnel --url http://127.0.0.1:8080 --protocol quic --edge-ip-version 4 --no-autoupdate > /tmp/moonlight-cf.log 2>&1 &
             echo $! > /tmp/moonlight-cf.pid
             for i in $(seq 1 20); do
               ML_URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' /tmp/moonlight-cf.log | head -n 1 || true)

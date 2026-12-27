@@ -2,9 +2,9 @@
 
 <!-- LIVE_PREVIEW_STATUS:START -->
 > ### 🟢 CANLI PROXY TÜNELİ AKTİF
-> * 🔗 **Doğrudan Cloudflare Adresi:** [https://anaheim-come-march-cornwall.trycloudflare.com](https://anaheim-come-march-cornwall.trycloudflare.com)
+> * 🔗 **Doğrudan Cloudflare Adresi:** [https://scheduling-term-fathers-fate.trycloudflare.com](https://scheduling-term-fathers-fate.trycloudflare.com)
 > * 🌐 **Sabit GitHub Pages Sayfası:** [https://vynex1999.github.io/Github-Proxy/](https://vynex1999.github.io/Github-Proxy/)
-> * ⏱️ **Kalan Süre:** ~45 dakika (Bitiş: 28.12.2026 01:38 TSİ)
+> * ⏱️ **Kalan Süre:** ~5 saat 45 dakika (Bitiş: 28.12.2026 07:24 TSİ)
 > * ⚡ **Yenileme:** Oturum otomatik olarak yenilenir veya Actions üzerinden dilediğiniz an sıfırlanabilir.
 <!-- LIVE_PREVIEW_STATUS:END -->
 

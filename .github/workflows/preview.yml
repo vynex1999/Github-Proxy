@@ -73,14 +73,30 @@ jobs:
             sleep 5
           fi
           sudo zerotier-cli listnetworks || true
+      - name: Restore encrypted Moonlight Web state
+        if: env.ZEROTIER_NETWORK_ID != ''
+        uses: actions/cache/restore@v4
+        env:
+          ZEROTIER_NETWORK_ID: ${{ secrets.ZEROTIER_NETWORK_ID }}
+        with:
+          path: /tmp/moonlight-cache
+          key: moonlight-web-state-${{ github.run_id }}
+          restore-keys: |
+            moonlight-web-state-
       - name: Start Moonlight Web Stream (v3.1.1)
         if: env.ZEROTIER_NETWORK_ID != ''
         env:
           ZEROTIER_NETWORK_ID: ${{ secrets.ZEROTIER_NETWORK_ID }}
+          PC_CONTROL_PASSWORD: ${{ secrets.PC_CONTROL_PASSWORD }}
         run: |
-          mkdir -p /tmp/moonlight-web
+          mkdir -p /tmp/moonlight-web /tmp/moonlight-cache
           curl -fsSL https://github.com/MrCreativ3001/moonlight-web-stream/releases/download/v3.1.1/moonlight-web-x86_64-unknown-linux-musl.tar.gz \
             | tar -xz -C /tmp/moonlight-web
+          if [ -f /tmp/moonlight-cache/state.tar.gz.enc ] && [ -n "$PC_CONTROL_PASSWORD" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -pass env:PC_CONTROL_PASSWORD \
+              -in /tmp/moonlight-cache/state.tar.gz.enc 2>/dev/null \
+              | tar -xz -C /tmp/moonlight-web/package 2>/dev/null || true
+          fi
           if [ -f /tmp/moonlight-web/package/web-server ]; then
             chmod +x /tmp/moonlight-web/package/web-server
             (cd /tmp/moonlight-web/package && nohup ./web-server > /tmp/moonlight-web.log 2>&1 &)
@@ -189,6 +205,23 @@ jobs:
           if test -f /tmp/proxy-preview.pid; then kill "$(cat /tmp/proxy-preview.pid)" 2>/dev/null || true; fi
           if test -f /tmp/moonlight-web.pid; then kill "$(cat /tmp/moonlight-web.pid)" 2>/dev/null || true; fi
           if test -f /tmp/moonlight-cf.pid; then kill "$(cat /tmp/moonlight-cf.pid)" 2>/dev/null || true; fi
+      - name: Encrypt Moonlight Web state
+        if: always()
+        env:
+          PC_CONTROL_PASSWORD: ${{ secrets.PC_CONTROL_PASSWORD }}
+        run: |
+          if [ -d /tmp/moonlight-web/package ] && [ -n "$PC_CONTROL_PASSWORD" ]; then
+            mkdir -p /tmp/moonlight-cache
+            tar -cz --exclude='web-server' --exclude='static' -C /tmp/moonlight-web/package . 2>/dev/null \
+              | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:PC_CONTROL_PASSWORD \
+              -out /tmp/moonlight-cache/state.tar.gz.enc 2>/dev/null || true
+          fi
+      - name: Save encrypted Moonlight Web state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/moonlight-cache
+          key: moonlight-web-state-${{ github.run_id }}
       - name: Save diagnostics on failure
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

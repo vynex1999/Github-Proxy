@@ -4,7 +4,7 @@
 > ### 🟢 CANLI PROXY TÜNELİ AKTİF
 > * 🔗 **Doğrudan Cloudflare Adresi:** [https://treasurer-immediate-careful-collaborative.trycloudflare.com](https://treasurer-immediate-careful-collaborative.trycloudflare.com)
 > * 🌐 **Sabit GitHub Pages Sayfası:** [https://vynex1999.github.io/Github-Proxy/](https://vynex1999.github.io/Github-Proxy/)
-> * ⏱️ **Kalan Süre:** ~2 saat 45 dakika (Bitiş: 27.12.2026 13:59 TSİ)
+> * ⏱️ **Kalan Süre:** ~1 saat 45 dakika (Bitiş: 27.12.2026 13:59 TSİ)
 > * ⚡ **Yenileme:** Oturum otomatik olarak yenilenir veya Actions üzerinden dilediğiniz an sıfırlanabilir.
 <!-- LIVE_PREVIEW_STATUS:END -->
 

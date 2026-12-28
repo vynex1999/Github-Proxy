@@ -2,9 +2,9 @@
 
 <!-- LIVE_PREVIEW_STATUS:START -->
 > ### 🟢 CANLI EV PC PROXY TÜNELİ AKTİF (Cloudflare + Tailscale)
-> * 🔗 **Doğrudan Cloudflare Adresi:** [https://seeker-accuracy-nor-dis.trycloudflare.com](https://seeker-accuracy-nor-dis.trycloudflare.com)
+> * 🔗 **Doğrudan Cloudflare Adresi:** [https://import-soul-reg-covering.trycloudflare.com](https://import-soul-reg-covering.trycloudflare.com)
 > * 🌐 **Sabit GitHub Pages Sayfası:** [https://vynex1999.github.io/Github-Proxy/](https://vynex1999.github.io/Github-Proxy/)
-> * 🕒 **Son Güncelleme:** 28.12.2026 09:13 TSİ
+> * 🕒 **Son Güncelleme:** 28.12.2026 09:31 TSİ
 > * ⚡ **Mod:** Ev Bilgisayarı (Tailscale + yerel Moonlight Web)
 <!-- LIVE_PREVIEW_STATUS:END -->
 

@@ -6,8 +6,6 @@ on:
         description: 'Tünel açık kalma süresi (saat, örn: 5.75)'
         required: false
         default: '5.75'
-  schedule:
-    - cron: '0 */5 * * *'
 permissions:
   contents: write
   pages: write

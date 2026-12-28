@@ -14,20 +14,31 @@ try {
 
   if (infoRaw) {
     const info = JSON.parse(infoRaw);
-    const remaining = Date.parse(info.expiresAt) - Date.now();
-    const remMinutes = Math.max(0, Math.ceil(remaining / 60000));
-    const hours = Math.floor(remMinutes / 60);
-    const mins = remMinutes % 60;
-    const timeStr = hours > 0 ? `${hours} saat ${mins} dakika` : `${mins} dakika`;
-    const endTime = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' }).format(new Date(info.expiresAt));
+    if (info.mode === 'local-pc') {
+      const updated = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' }).format(new Date(info.updatedAt || Date.now()));
+      statusSection = `${startMarker}
+> ### 🟢 CANLI EV PC PROXY TÜNELİ AKTİF (Cloudflare + Tailscale)
+> * 🔗 **Doğrudan Cloudflare Adresi:** [${info.url}](${info.url})
+> * 🌐 **Sabit GitHub Pages Sayfası:** [https://vynex1999.github.io/Github-Proxy/](https://vynex1999.github.io/Github-Proxy/)
+> * 🕒 **Son Güncelleme:** ${updated} TSİ
+> * ⚡ **Mod:** Ev Bilgisayarı (Tailscale + yerel Moonlight Web)
+${endMarker}`;
+    } else {
+      const remaining = Date.parse(info.expiresAt) - Date.now();
+      const remMinutes = Math.max(0, Math.ceil(remaining / 60000));
+      const hours = Math.floor(remMinutes / 60);
+      const mins = remMinutes % 60;
+      const timeStr = hours > 0 ? `${hours} saat ${mins} dakika` : `${mins} dakika`;
+      const endTime = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' }).format(new Date(info.expiresAt));
 
-    statusSection = `${startMarker}
+      statusSection = `${startMarker}
 > ### 🟢 CANLI PROXY TÜNELİ AKTİF
 > * 🔗 **Doğrudan Cloudflare Adresi:** [${info.url}](${info.url})
 > * 🌐 **Sabit GitHub Pages Sayfası:** [https://vynex1999.github.io/Github-Proxy/](https://vynex1999.github.io/Github-Proxy/)
 > * ⏱️ **Kalan Süre:** ~${timeStr} (Bitiş: ${endTime} TSİ)
 > * ⚡ **Yenileme:** Oturum otomatik olarak yenilenir veya Actions üzerinden dilediğiniz an sıfırlanabilir.
 ${endMarker}`;
+    }
   } else {
     statusSection = `${startMarker}
 > ### ⚪ PROXY TÜNELİ BEKLENİYOR / ÇEVRİMDIŞI

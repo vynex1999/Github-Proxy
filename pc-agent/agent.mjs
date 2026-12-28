@@ -44,12 +44,12 @@ function isSunshineRunning() {
   }
 }
 
-function getZeroTierIp() {
+function getTailscaleIp() {
   try {
-    const out = execSync('powershell -NoProfile -Command "(Get-NetIPAddress -InterfaceAlias \'*ZeroTier*\' -AddressFamily IPv4 -ErrorAction SilentlyContinue | Select-Object -First 1).IPAddress"', { encoding: 'utf8' }).trim();
-    return out || null;
+    const out = execSync('powershell -NoProfile -Command "(Get-NetIPAddress -InterfaceAlias \'*Tailscale*\' -AddressFamily IPv4 -ErrorAction SilentlyContinue | Select-Object -First 1).IPAddress"', { encoding: 'utf8', windowsHide: true }).trim();
+    return out || '100.66.11.80';
   } catch {
-    return null;
+    return '100.66.11.80';
   }
 }
 
@@ -88,12 +88,16 @@ const server = http.createServer(async (req, res) => {
 
   const urlPath = (req.url || '').split('?')[0];
   if (urlPath === '/pc/status') {
+    const running = isSunshineRunning();
+    const tsIp = getTailscaleIp();
     res.writeHead(200).end(JSON.stringify({
       ok: true,
       online: true,
-      sunshineRunning: isSunshineRunning(),
-      ztIp: getZeroTierIp(),
-      hostname: process.env.COMPUTERNAME || 'Home-PC'
+      sunshineRunning: running,
+      sunshineStatus: running ? 'Running' : 'Stopped',
+      tailscaleIp: tsIp,
+      sunshineWebUi: `https://${tsIp}:47990`,
+      hostname: process.env.COMPUTERNAME || 'vynex'
     }));
     return;
   }
@@ -102,7 +106,7 @@ const server = http.createServer(async (req, res) => {
     if (!isSunshineRunning()) {
       spawn(SUNSHINE_EXE, [], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
     }
-    res.writeHead(200).end(JSON.stringify({ ok: true, message: 'Sunshine baslatildi.', sunshineRunning: true }));
+    res.writeHead(200).end(JSON.stringify({ ok: true, message: 'Sunshine baslatildi.', sunshineRunning: true, sunshineStatus: 'Running' }));
     return;
   }
 
@@ -131,5 +135,5 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, BIND_HOST, () => {
   console.log(`PC Control Agent listening on http://${BIND_HOST}:${PORT}`);
-  console.log(`ZeroTier IP: ${getZeroTierIp() || 'bulunamadi'}`);
+  console.log(`Tailscale IP: ${getTailscaleIp() || 'bulunamadi'}`);
 });

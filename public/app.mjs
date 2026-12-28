@@ -331,7 +331,10 @@ function setPcActionMsg(text, kind = '') {
 
 function updatePcStatusView(res) {
   const badge = el('pc-sunshine-status');
-  const rawStatus = String(res?.sunshineStatus || 'Unknown');
+  const rawStatus = String(
+    res?.sunshineStatus ||
+    (typeof res?.sunshineRunning === 'boolean' ? (res.sunshineRunning ? 'Running' : 'Stopped') : 'Unknown')
+  );
   if (badge) {
     badge.classList.remove('is-running', 'is-stopped');
     if (rawStatus === 'Running') {
@@ -344,7 +347,7 @@ function updatePcStatusView(res) {
       badge.textContent = rawStatus === 'Unknown' ? 'Bilinmiyor' : rawStatus;
     }
   }
-  const ip = res?.ztIp || res?.tailscaleIp || '172.24.78.214';
+  const ip = res?.tailscaleIp || '100.66.11.80';
   if (el('pc-ts-ip')) el('pc-ts-ip').textContent = ip;
   const mlLink = el('pc-moonlight-web');
   if (mlLink) {

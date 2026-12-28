@@ -200,18 +200,30 @@ export function createProxyServer({ password = process.env.PROXY_PASSWORD || '@h
   });
   app.use('/api', express.json({ limit: '4kb' }));
 
-  // Ev Bilgisayarı (ZeroTier PC Agent) köprüsü — Sunshine & Uzaktan Kapatma
+  // Ev Bilgisayarı (Tailscale / Local PC Agent) köprüsü — Sunshine & Uzaktan Kapatma
+  const HOME_PC_TS_IP = (process.env.HOME_PC_TS_IP || '').trim();
   const HOME_PC_ZT_IP = (process.env.HOME_PC_ZT_IP || '').trim();
-  const PC_AGENT_URL = (process.env.PC_AGENT_URL || (HOME_PC_ZT_IP ? `http://${HOME_PC_ZT_IP}:10000` : 'http://127.0.0.1:10000')).replace(/\/+$/, '');
+  const PC_AGENT_URL = (
+    process.env.PC_AGENT_URL ||
+    (HOME_PC_TS_IP ? `http://${HOME_PC_TS_IP}:10000` : '') ||
+    (HOME_PC_ZT_IP ? `http://${HOME_PC_ZT_IP}:10000` : '') ||
+    'http://127.0.0.1:10000'
+  ).replace(/\/+$/, '');
   app.get('/api/pc/moonlight-url', async (req, res) => {
     if (!sessionFor(req)) return res.status(401).json({ error: 'Önce proxy oturumuna giriş yapmalısın.' });
-    let url = (process.env.MOONLIGHT_WEB_URL || '').trim();
-    if (!url) {
+    let url = '';
+    const fs = await import('node:fs/promises');
+    const urlFiles = [
+      process.env.MOONLIGHT_WEB_URL_FILE || join(root, 'data', 'moonlight-url.txt'),
+      '/tmp/moonlight-url.txt'
+    ];
+    for (const filePath of urlFiles) {
       try {
-        const fs = await import('node:fs/promises');
-        url = (await fs.readFile('/tmp/moonlight-url.txt', 'utf8')).trim();
+        const val = (await fs.readFile(filePath, 'utf8')).trim();
+        if (/^https?:\/\//i.test(val)) { url = val; break; }
       } catch {}
     }
+    if (!url) url = (process.env.MOONLIGHT_WEB_URL || '').trim();
     res.json({ url: /^https?:\/\//i.test(url) ? url : null });
   });
   app.post('/api/pc/:action', async (req, res) => {

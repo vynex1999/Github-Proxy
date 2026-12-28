@@ -79,7 +79,7 @@ async function publishToGitHub(proxyUrl, expiresAt, updatedAt) {
 
   if (!PUBLISH_TO_GITHUB) {
     console.log('[GitHub] PUBLISH_TO_GITHUB=0; yerel dosyalar guncellendi, push atlandi.');
-    return;
+    return true;
   }
 
   try {
@@ -89,15 +89,17 @@ async function publishToGitHub(proxyUrl, expiresAt, updatedAt) {
     );
     if (!diffOut.trim()) {
       console.log('[GitHub] Link zaten guncel.');
-      return;
+      return true;
     }
     await execFileAsync('git', ['add', '--', 'portal/status.json', 'README.md'], { cwd: repoRoot, windowsHide: true, timeout: 10_000 });
     await execFileAsync('git', ['commit', '-m', 'chore: update live local PC tunnel URL'], { cwd: repoRoot, windowsHide: true, timeout: 15_000 });
     await execFileAsync('git', ['pull', '--rebase', '--autostash', 'origin', 'main'], { cwd: repoRoot, windowsHide: true, timeout: 30_000 });
     await execFileAsync('git', ['push', 'origin', 'main'], { cwd: repoRoot, windowsHide: true, timeout: 30_000 });
     console.log('[GitHub] Cloudflare linki GitHub ve GitHub Pages (status.json) uzerine yuklendi.');
+    return true;
   } catch (err) {
-    console.error('[GitHub] Push hatasi (proxy calismaya devam ediyor):', err.stderr || err.message);
+    console.error('[GitHub] Push hatasi (5 dk sonra tekrar denenecek):', err.stderr || err.message);
+    return false;
   }
 }
 
@@ -108,42 +110,59 @@ async function startMoonlightWeb(cloudflaredBin, registerChild) {
     return null;
   }
   await mkdir(join(moonlightDir, 'server'), { recursive: true });
-  const mlProc = spawn(moonlightExe, ['--bind-address', `127.0.0.1:${MOONLIGHT_PORT}`], {
-    cwd: moonlightDir,
-    stdio: ['ignore', 'pipe', 'pipe'],
-    windowsHide: true
-  });
-  registerChild(mlProc);
-  mlProc.stdout?.on('data', () => {});
-  mlProc.stderr?.on('data', () => {});
-  mlProc.on('exit', code => {
-    if (!stopping) console.error(`[Moonlight Web] web-server kapandi (kod=${code}).`);
-  });
 
+  const launchServer = () => {
+    const mlProc = spawn(moonlightExe, ['--bind-address', `127.0.0.1:${MOONLIGHT_PORT}`], {
+      cwd: moonlightDir,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true
+    });
+    registerChild(mlProc);
+    mlProc.stdout?.on('data', () => {});
+    mlProc.stderr?.on('data', () => {});
+    mlProc.on('exit', code => {
+      if (stopping) return;
+      console.error(`[Moonlight Web] web-server kapandi (kod=${code}). 5 sn icinde yeniden baslatiliyor...`);
+      setTimeout(() => { if (!stopping) launchServer(); }, 5000);
+    });
+    return mlProc;
+  };
+
+  const launchTunnel = async () => {
+    if (stopping) return;
+    const cfProc = spawn(
+      cloudflaredBin,
+      ['tunnel', '--no-autoupdate', '--protocol', PROTOCOL, '--edge-ip-version', EDGE_IP_VER, '--url', `http://127.0.0.1:${MOONLIGHT_PORT}`],
+      { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true }
+    );
+    registerChild(cfProc);
+
+    const ac = new AbortController();
+    const timeout = setTimeout(() => ac.abort(new Error('Moonlight Web tunnel timeout')), 45_000);
+    try {
+      const mlUrl = await waitForTunnelUrl(cfProc, { signal: ac.signal });
+      await writeFile(moonlightUrlFile, mlUrl + '\n', 'utf8');
+      console.log(`[Moonlight Web] Aktif (kalici veri: data/moonlight-web/package/server/data.json)`);
+      console.log(`[Moonlight Web] URL: ${mlUrl}`);
+    } catch (err) {
+      console.error(`[Moonlight Web] Tunel acilamadi: ${err.message}. 10 sn sonra tekrar denenecek...`);
+      await killChild(cfProc);
+      setTimeout(() => { if (!stopping) void launchTunnel(); }, 10_000);
+      return;
+    } finally {
+      clearTimeout(timeout);
+    }
+
+    cfProc.on('exit', code => {
+      if (stopping) return;
+      console.error(`[Moonlight Web] Tunel kapandi (kod=${code}). 5 sn icinde yeniden baslatiliyor...`);
+      setTimeout(() => { if (!stopping) void launchTunnel(); }, 5000);
+    });
+  };
+
+  launchServer();
   await new Promise(r => setTimeout(r, 1200));
-
-  const cfProc = spawn(
-    cloudflaredBin,
-    ['tunnel', '--no-autoupdate', '--protocol', PROTOCOL, '--edge-ip-version', EDGE_IP_VER, '--url', `http://127.0.0.1:${MOONLIGHT_PORT}`],
-    { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true }
-  );
-  registerChild(cfProc);
-
-  const ac = new AbortController();
-  const timeout = setTimeout(() => ac.abort(new Error('Moonlight Web tunnel timeout')), 45_000);
-  try {
-    const mlUrl = await waitForTunnelUrl(cfProc, { signal: ac.signal });
-    await writeFile(moonlightUrlFile, mlUrl + '\n', 'utf8');
-    console.log(`[Moonlight Web] Aktif (kalici veri: data/moonlight-web/package/server/data.json)`);
-    console.log(`[Moonlight Web] URL: ${mlUrl}`);
-    return { mlProc, cfProc, mlUrl };
-  } catch (err) {
-    console.error(`[Moonlight Web] Tunel acilamadi: ${err.message}`);
-    await killChild(cfProc);
-    return { mlProc, cfProc: null, mlUrl: null };
-  } finally {
-    clearTimeout(timeout);
-  }
+  await launchTunnel();
 }
 
 let stopping = false;
@@ -169,59 +188,84 @@ async function shutdown(code = 0) {
 process.on('SIGINT', () => void shutdown(0));
 process.on('SIGTERM', () => void shutdown(0));
 
-async function runProxyTunnel(cloudflaredBin) {
-  const ac = new AbortController();
-  const cfProc = spawn(
-    cloudflaredBin,
-    ['tunnel', '--no-autoupdate', '--protocol', PROTOCOL, '--edge-ip-version', EDGE_IP_VER, '--url', `http://${LOCAL_HOST}:${LOCAL_PORT}`],
-    { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true }
-  );
-  registerChild(cfProc);
-  cfProc.on('error', err => ac.abort(err));
-
-  const url = await waitForTunnelUrl(cfProc, { signal: ac.signal });
-
-  if (proxyServer?.listening) {
-    await proxyServer.shutdown().catch(() => {});
-  }
-  proxyServer = createProxyServer({ publicOrigin: url, sessionMs: SESSION_MS });
-  proxyServer.on('error', err => {
-    console.error(`Sunucu hatasi (${LOCAL_HOST}:${LOCAL_PORT}): ${err.message}`);
-    void shutdown(1);
-  });
-  proxyServer.listen(LOCAL_PORT, LOCAL_HOST);
-  await once(proxyServer, 'listening');
-
-  await waitForTunnelHealth(url, { signal: ac.signal });
-
+let activeProxyUrl = null;
+let publishPending = false;
+async function safePublish(url) {
   const now = new Date();
   const expiresAt = new Date(now.getTime() + EXPIRY_HOURS * 3600_000).toISOString();
   const updatedAt = now.toISOString();
-
-  console.log('==================================================================');
-  console.log(' EV PC GITHUB PROXY AKTIF (Cloudflare + Tailscale)');
-  console.log(` Cloudflare URL : ${url}`);
-  console.log(` Portal URL     : https://vynex1999.github.io/Github-Proxy/`);
-  console.log(` Yerel Sunucu   : http://${LOCAL_HOST}:${LOCAL_PORT}`);
-  console.log(` PC Kontrol     : ${process.env.PC_AGENT_URL || 'http://127.0.0.1:10000'}`);
-  console.log(` Tailscale IP   : ${process.env.HOME_PC_TS_IP || '100.66.11.80'}`);
-  console.log('==================================================================');
-
-  await publishToGitHub(url, expiresAt, updatedAt);
-
-  // Tunel koparsa otomatik yeniden baglan ve yeni linki GitHub'a yukle
-  cfProc.on('exit', code => {
-    if (stopping) return;
-    console.error(`[Cloudflare] Proxy tuneli kapandi (kod=${code}). 5 saniye icinde yeniden baslatiliyor...`);
-    setTimeout(() => {
-      if (!stopping) {
-        void runProxyTunnel(cloudflaredBin).catch(err => {
-          console.error('[Cloudflare] Yeniden baglanma hatasi:', err.message);
-        });
-      }
-    }, 5000);
-  });
+  try {
+    const ok = await publishToGitHub(url, expiresAt, updatedAt);
+    publishPending = !ok;
+  } catch {
+    publishPending = true;
+  }
 }
+
+async function runProxyTunnel(cloudflaredBin) {
+  while (!stopping) {
+    const ac = new AbortController();
+    const cfProc = spawn(
+      cloudflaredBin,
+      ['tunnel', '--no-autoupdate', '--protocol', PROTOCOL, '--edge-ip-version', EDGE_IP_VER, '--url', `http://${LOCAL_HOST}:${LOCAL_PORT}`],
+      { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true }
+    );
+    registerChild(cfProc);
+    cfProc.on('error', err => ac.abort(err));
+
+    try {
+      const url = await waitForTunnelUrl(cfProc, { signal: ac.signal });
+      if (proxyServer?.listening) {
+        await proxyServer.shutdown().catch(() => {});
+      }
+      proxyServer = createProxyServer({ publicOrigin: url, sessionMs: SESSION_MS });
+      proxyServer.on('error', err => {
+        console.error(`Sunucu hatasi (${LOCAL_HOST}:${LOCAL_PORT}): ${err.message}`);
+      });
+      proxyServer.listen(LOCAL_PORT, LOCAL_HOST);
+      await once(proxyServer, 'listening');
+
+      await waitForTunnelHealth(url, { signal: ac.signal });
+      activeProxyUrl = url;
+
+      console.log('==================================================================');
+      console.log(' EV PC GITHUB PROXY AKTIF (Cloudflare + Tailscale)');
+      console.log(` Cloudflare URL : ${url}`);
+      console.log(` Portal URL     : https://vynex1999.github.io/Github-Proxy/`);
+      console.log(` Yerel Sunucu   : http://${LOCAL_HOST}:${LOCAL_PORT}`);
+      console.log(` PC Kontrol     : ${process.env.PC_AGENT_URL || 'http://127.0.0.1:10000'}`);
+      console.log(` Tailscale IP   : ${process.env.HOME_PC_TS_IP || '100.66.11.80'}`);
+      console.log('==================================================================');
+
+      await safePublish(url);
+
+      // Tunel kapanana kadar bekle, sonra otomatik yeniden baglan
+      await new Promise(resolve => {
+        cfProc.once('exit', code => {
+          if (!stopping) {
+            console.error(`[Cloudflare] Proxy tuneli kapandi (kod=${code}). 5 saniye icinde yeniden baslatiliyor...`);
+          }
+          resolve();
+        });
+      });
+    } catch (err) {
+      if (!stopping) {
+        console.error(`[Cloudflare] Baslatma/saglik hatasi: ${err.message}. 5 saniye sonra tekrar denenecek...`);
+      }
+      await killChild(cfProc);
+    }
+
+    if (!stopping) {
+      await new Promise(r => setTimeout(r, 5000));
+    }
+  }
+}
+
+setInterval(() => {
+  if (!stopping && publishPending && activeProxyUrl) {
+    void safePublish(activeProxyUrl);
+  }
+}, 5 * 60_000).unref?.();
 
 try {
   await mkdir(dataDir, { recursive: true });

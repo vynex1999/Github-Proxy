@@ -89,13 +89,22 @@ jobs:
           ZEROTIER_NETWORK_ID: ${{ secrets.ZEROTIER_NETWORK_ID }}
           PC_CONTROL_PASSWORD: ${{ secrets.PC_CONTROL_PASSWORD }}
         run: |
-          mkdir -p /tmp/moonlight-web /tmp/moonlight-cache
+          mkdir -p /tmp/moonlight-web/package/server /tmp/moonlight-cache
           curl -fsSL https://github.com/MrCreativ3001/moonlight-web-stream/releases/download/v3.1.1/moonlight-web-x86_64-unknown-linux-musl.tar.gz \
             | tar -xz -C /tmp/moonlight-web
           if [ -f /tmp/moonlight-cache/state.tar.gz.enc ] && [ -n "$PC_CONTROL_PASSWORD" ]; then
-            openssl enc -d -aes-256-cbc -pbkdf2 -pass env:PC_CONTROL_PASSWORD \
-              -in /tmp/moonlight-cache/state.tar.gz.enc 2>/dev/null \
-              | tar -xz -C /tmp/moonlight-web/package 2>/dev/null || true
+            if openssl enc -d -aes-256-cbc -pbkdf2 -pass env:PC_CONTROL_PASSWORD \
+              -in /tmp/moonlight-cache/state.tar.gz.enc \
+              | tar -xz -C /tmp/moonlight-web/package; then
+              echo "Restored encrypted Moonlight Web state."
+              if [ -f /tmp/moonlight-web/package/server/data.json ]; then
+                echo "Restored server/data.json size: $(wc -c < /tmp/moonlight-web/package/server/data.json) bytes"
+              fi
+            else
+              echo "Warning: failed to decrypt/extract Moonlight Web state cache."
+            fi
+          else
+            echo "No cached Moonlight Web state found (starting fresh)."
           fi
           if [ -f /tmp/moonlight-web/package/web-server ]; then
             chmod +x /tmp/moonlight-web/package/web-server
@@ -203,21 +212,47 @@ jobs:
         if: always()
         run: |
           if test -f /tmp/proxy-preview.pid; then kill "$(cat /tmp/proxy-preview.pid)" 2>/dev/null || true; fi
-          if test -f /tmp/moonlight-web.pid; then kill "$(cat /tmp/moonlight-web.pid)" 2>/dev/null || true; fi
+          if test -f /tmp/moonlight-web.pid; then
+            ML_PID="$(cat /tmp/moonlight-web.pid)"
+            kill -TERM "$ML_PID" 2>/dev/null || true
+            for i in $(seq 1 10); do
+              if ! kill -0 "$ML_PID" 2>/dev/null; then break; fi
+              sleep 0.5
+            done
+          fi
           if test -f /tmp/moonlight-cf.pid; then kill "$(cat /tmp/moonlight-cf.pid)" 2>/dev/null || true; fi
       - name: Encrypt Moonlight Web state
+        id: encrypt_ml
         if: always()
         env:
           PC_CONTROL_PASSWORD: ${{ secrets.PC_CONTROL_PASSWORD }}
         run: |
-          if [ -d /tmp/moonlight-web/package ] && [ -n "$PC_CONTROL_PASSWORD" ]; then
-            mkdir -p /tmp/moonlight-cache
-            tar -cz --exclude='web-server' --exclude='static' -C /tmp/moonlight-web/package . 2>/dev/null \
-              | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:PC_CONTROL_PASSWORD \
-              -out /tmp/moonlight-cache/state.tar.gz.enc 2>/dev/null || true
+          DATA_FILE="/tmp/moonlight-web/package/server/data.json"
+          if [ ! -f "$DATA_FILE" ] || [ -z "$PC_CONTROL_PASSWORD" ]; then
+            echo "No server/data.json or password; skipping state save."
+            echo "should_save=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          HAS_STATE=$(node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync(process.argv[1],'utf8'));const r=d.V3||d.v3||d.data||d;const users=Object.keys(r.users||{}).length;const hosts=Object.keys(r.hosts||{}).length;console.log(users+hosts>0?'true':'false');" "$DATA_FILE" 2>/dev/null || echo "false")
+          SIZE_BYTES=$(wc -c < "$DATA_FILE")
+          echo "Moonlight Web server/data.json size: ${SIZE_BYTES} bytes (has_state=${HAS_STATE})"
+          if [ "$HAS_STATE" != "true" ] && [ -f /tmp/moonlight-cache/state.tar.gz.enc ]; then
+            echo "Current state appears empty; keeping previous cache."
+            echo "should_save=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          mkdir -p /tmp/moonlight-cache
+          if tar -cz --exclude='web-server' --exclude='static' -C /tmp/moonlight-web/package . \
+            | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:PC_CONTROL_PASSWORD \
+            -out /tmp/moonlight-cache/state.tar.gz.enc; then
+            echo "Encrypted state size: $(wc -c < /tmp/moonlight-cache/state.tar.gz.enc) bytes"
+            echo "should_save=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Warning: failed to encrypt Moonlight Web state."
+            echo "should_save=false" >> "$GITHUB_OUTPUT"
           fi
       - name: Save encrypted Moonlight Web state
-        if: always()
+        if: always() && steps.encrypt_ml.outputs.should_save == 'true'
         uses: actions/cache/save@v4
         with:
           path: /tmp/moonlight-cache

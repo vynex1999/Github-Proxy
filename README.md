@@ -2,9 +2,9 @@
 
 <!-- LIVE_PREVIEW_STATUS:START -->
 > ### 🟢 CANLI EV PC PROXY TÜNELİ AKTİF (Cloudflare + Tailscale)
-> * 🔗 **Doğrudan Cloudflare Adresi:** [https://lightweight-scoring-whats-athletes.trycloudflare.com](https://lightweight-scoring-whats-athletes.trycloudflare.com)
+> * 🔗 **Doğrudan Cloudflare Adresi:** [https://whom-cable-veterinary-intermediate.trycloudflare.com](https://whom-cable-veterinary-intermediate.trycloudflare.com)
 > * 🌐 **Sabit GitHub Pages Sayfası:** [https://vynex1999.github.io/Github-Proxy/](https://vynex1999.github.io/Github-Proxy/)
-> * 🕒 **Son Güncelleme:** 28.12.2026 17:03 TSİ
+> * 🕒 **Son Güncelleme:** 29.12.2026 06:13 TSİ
 > * ⚡ **Mod:** Ev Bilgisayarı (Tailscale + yerel Moonlight Web)
 <!-- LIVE_PREVIEW_STATUS:END -->
 

@@ -2,9 +2,9 @@
 
 <!-- LIVE_PREVIEW_STATUS:START -->
 > ### 🟢 CANLI EV PC PROXY TÜNELİ AKTİF (Cloudflare + Tailscale)
-> * 🔗 **Doğrudan Cloudflare Adresi:** [https://opera-shoulder-newest-nebraska.trycloudflare.com](https://opera-shoulder-newest-nebraska.trycloudflare.com)
+> * 🔗 **Doğrudan Cloudflare Adresi:** [https://fitted-commitment-packard-income.trycloudflare.com](https://fitted-commitment-packard-income.trycloudflare.com)
 > * 🌐 **Sabit GitHub Pages Sayfası:** [https://vynex1999.github.io/Github-Proxy/](https://vynex1999.github.io/Github-Proxy/)
-> * 🕒 **Son Güncelleme:** 30.12.2026 07:16 TSİ
+> * 🕒 **Son Güncelleme:** 31.12.2026 11:17 TSİ
 > * ⚡ **Mod:** Ev Bilgisayarı (Tailscale + yerel Moonlight Web)
 <!-- LIVE_PREVIEW_STATUS:END -->
 
